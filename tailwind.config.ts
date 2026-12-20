@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import colors from "tailwindcss/colors";
 
 const config: Config = {
   content: [
@@ -7,7 +8,12 @@ const config: Config = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/slices/**/*.{js,ts,jsx,tsx,mdx}"
   ],
-  theme: {},
+  theme: {
+    extend: {
+      // Deeper, less saturated navy than stock slate.
+      colors: { slate: { ...colors.slate, 800: "#141a2c", 900: "#0b1020", 950: "#070a14" } },
+    },
+  },
   plugins: [
     require('@tailwindcss/typography'),
   ],

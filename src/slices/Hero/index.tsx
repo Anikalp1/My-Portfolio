@@ -51,6 +51,35 @@ const Hero = ({ slice }: HeroProps): JSX.Element => {
         }
       );
 
+      tl.fromTo(
+        ".scroll-hint", {
+          y: 20,
+          opacity: 0,
+        }, {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: "elastic.out(1,0.3)",
+        }
+      );
+
+      // fade the scroll hint out once the user starts scrolling, back in at the top
+      let hintHidden = false;
+      const onScroll = () => {
+        const shouldHide = window.scrollY > 40;
+        if (shouldHide === hintHidden) return;
+        hintHidden = shouldHide;
+        gsap.to(".scroll-hint", {
+          opacity: shouldHide ? 0 : 1,
+          y: shouldHide ? -10 : 0,
+          duration: 0.4,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+
     }, component)
     return () => ctx.revert();
   }, []);
@@ -70,15 +99,15 @@ const Hero = ({ slice }: HeroProps): JSX.Element => {
       data-slice-variation={slice.variation}
       ref={component}
     >
-      <div className="grid min-h-[70vh] grid-cols-1 md:grid-cols-2 items-center">
+      <div className="grid min-h-[70vh] grid-cols-1 md:grid-cols-[1fr_1.08fr] items-center">
         <Shapes />
-        <div className="col-start-1 md:row-start-1">
-          <h1 className="mb-8 text-[clamp(3rem,20vmin,20rem)] font-extrabold leading-none 
+        <div className="col-start-1 min-w-0 [container-type:inline-size] md:row-start-1">
+          <h1 className="mb-8 text-[min(20vmin,30cqw)] font-extrabold leading-none 
           tracking-tighter" aria-label={slice.primary.first_name + " " + slice.primary.last_name}>
-     <span className="block text-slate-300">
+     <span className="block whitespace-nowrap text-slate-300">
       {renderLetters(slice.primary.first_name, "first")}
       </span>
-     <span className="-mt-[.2em] block text-slate-500">
+     <span className="-mt-[.2em] block whitespace-nowrap text-slate-500">
       {renderLetters(slice.primary.last_name, "last")}</span>
      <span className=" job-title block bg-gradient-to-tr from-yellow-500 via-yellow-200 to-yellow-500 bg-clip-text text-2xl font-bold uppercase tracking-[.2em]
      text-transparent opacity-0 md:text-4xl">
@@ -86,6 +115,17 @@ const Hero = ({ slice }: HeroProps): JSX.Element => {
      </h1>
       </div>
      </div>
+     <button
+       type="button"
+       aria-label="Scroll to next section"
+       onClick={() =>
+         (component.current as HTMLElement | null)?.nextElementSibling?.scrollIntoView({ behavior: "smooth" })
+       }
+       className="scroll-hint mx-auto mt-4 flex flex-col opacity-0 items-center gap-3 text-xs font-bold uppercase tracking-[.3em] text-slate-500 transition-colors duration-150 hover:text-yellow-400"
+     >
+       Scroll
+       <span className="h-10 w-px animate-pulse bg-gradient-to-b from-yellow-400 to-transparent" />
+     </button>
     </Bounded>
   );
 };

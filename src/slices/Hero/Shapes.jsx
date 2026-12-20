@@ -7,8 +7,8 @@ import { gsap } from "gsap";
 
 export default function Shapes(){
     return (
-        <div className="row-span-1 row-start-1 -mt-9 aspect-square md:col-span-1 md:col:start-2 md:mt-0">
-            <Canvas className="z-0" shadows gl = {{antialias: false}} dpr={[1, 1.5]} camera={{position: [0, 0, 25], 
+        <div className="row-span-1 row-start-1 -mt-9 aspect-square md:col-span-1 md:col-start-2 md:mt-0">
+            <Canvas className="z-0" shadows gl = {{antialias: false}} dpr={[1, 1.5]} camera={{position: [0, 0, 22], 
                 fav: 30, near:1, far:40}}>
                     <Suspense fallback={null}>
                         <Geometries/>
@@ -26,6 +26,9 @@ export default function Shapes(){
 }
 
 function Geometries() {
+    // A stable shuffled order, so every shape starts with a different material.
+    const [startOrder] = useState(() => gsap.utils.shuffle([0, 1, 2, 3, 4, 5, 6, 7]));
+
     const geometries = [
         {
             position: [0,0,0],
@@ -74,32 +77,31 @@ function Geometries() {
     ];
 
     const soundEffects = [
-        new Audio("/sounds/knock1.ogg"),
-        new Audio("/sounds/knock2.ogg"),
+        new Audio("/sounds/Knock1.ogg"),
+        new Audio("/sounds/Knock2.ogg"),
         new Audio("/sounds/knock3.ogg"),
         new Audio("/sounds/knock4.ogg"),
         new Audio("/sounds/knock5.ogg"),
     ]
 
-    return geometries.map(({position, r, geometry}) => (
+    return geometries.map(({position, r, geometry}, index) => (
        <Geometry
        key={JSON.stringify(position)}
        position={position.map((p)=>p*2)}
        soundEffects = {soundEffects}
        geometry={geometry}
        materials = {materials}
+       startingMaterial = {materials[startOrder[index]]}
        r = {r}
        />
     ))
 }
 
 
-function Geometry({r, position, geometry, materials, soundEffects}){
+function Geometry({r, position, geometry, materials, soundEffects, startingMaterial}){
     const meshRef = useRef()
     const [visible, setVisible] = useState(false);
     
-    const startingMaterial = getRandomMaterial();
-
     function getRandomMaterial(){
         return gsap.utils.random(materials)
     }
